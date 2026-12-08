@@ -162,16 +162,19 @@ a.cite:hover{color:var(--amber)}
 
 /* Interaction C: pipeline */
 .pipeline-tools{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
-.pipeline-stage{display:grid;grid-template-columns:1fr 15rem;gap:1.2rem;align-items:start}
+.fig-wide.pipeline{margin-left:calc(50% - min(50vw - 1.25rem, 38rem));margin-right:calc(50% - min(50vw - 1.25rem, 38rem))}
+.pipeline-stage{display:flex;flex-direction:column;gap:1.4rem}
 .pipeline-svg-wrap svg{width:100%;height:auto;display:block}
-.pipeline-panel{border-top:10px solid var(--ink);padding-top:.7rem;font-size:1rem;position:sticky;top:5rem}
+.pipeline-panel{border-top:10px solid var(--ink);padding-top:.7rem;font-size:1rem;min-height:9rem;max-width:var(--wide)}
+.pipeline-panel ul{columns:2 20rem;column-gap:2rem}
+.pipeline-panel li{break-inside:avoid}
 .pipeline-panel h4{margin:.2rem 0 .5rem;font-size:1.25rem}
 .pipeline-panel ul{padding-left:1.1rem;margin:.4rem 0 1rem;font-size:.95rem}
 .pipeline-panel .src{font-size:.92rem}
 .node{cursor:pointer}
 .node .shape{fill:var(--navy);stroke:var(--ink-2);stroke-width:2}
 .node.system .shape{stroke-width:3.5;stroke:var(--ink)}
-.node text{fill:var(--ink);font:600 15px var(--sans);pointer-events:none}
+.node text{fill:var(--ink);font:600 16px var(--sans);pointer-events:none}
 .node.system text{font-weight:800}
 .node:hover .shape,.node:focus-visible .shape{stroke:var(--amber)}
 .node:focus{outline:none}
@@ -184,9 +187,8 @@ a.cite:hover{color:var(--amber)}
 .node.sel .shape{fill:#3a2a12}
 .edge.on path{stroke:var(--amber);stroke-width:2.6}
 .edge.on .elabel{display:block}
-.pipeline.many .elabel{display:none!important}
 .elabel rect{fill:var(--navy);stroke:var(--amber);stroke-width:1}
-.elabel text{fill:var(--ink);font:600 12px var(--sans)}
+.elabel text{fill:var(--ink);font:600 12.5px var(--sans)}
 .edge.sold.on .elabel text{font-weight:800}
 .pipeline-steps{padding-left:1.3rem;font-size:1rem;color:var(--ink-2)}
 .pipeline-steps li{margin-bottom:.5rem}
@@ -196,7 +198,7 @@ a.cite:hover{color:var(--amber)}
 .step-card p{margin:0 0 .4rem}
 .step-card ul{margin:.2rem 0 0;padding-left:1.1rem;font-size:.92rem}
 .js .pipeline .pipeline-steps{display:none}
-@media (max-width:760px){
+@media (max-width:900px){
   .pipeline-stage{display:none}
   .js .pipeline .pipeline-steps{display:block}
   .pipeline-tools{display:none!important}

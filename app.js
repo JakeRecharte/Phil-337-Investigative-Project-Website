@@ -170,21 +170,22 @@
   }
 
   /* ---------------- Interaction C: follow your photo ---------------- */
+  var VIEW = { x: 0, y: 20, w: 1200, h: 760 };
   var LAYOUT = {
-    users:     { x: 95,  y: 330, w: 150, h: 56, shape: 'pill' },
-    review:    { x: 300, y: 150, w: 156, h: 84, shape: 'diamond' },
-    photo:     { x: 300, y: 330, w: 156, h: 84, shape: 'diamond' },
-    profile:   { x: 300, y: 510, w: 156, h: 84, shape: 'diamond' },
-    database:  { x: 545, y: 330, w: 150, h: 76, shape: 'rect' },
-    model:     { x: 815, y: 330, w: 150, h: 76, shape: 'rect' },
-    estimate:  { x: 815, y: 150, w: 156, h: 84, shape: 'diamond' },
-    partners:  { x: 815, y: 510, w: 150, h: 56, shape: 'pill' },
-    marketing: { x: 545, y: 560, w: 150, h: 76, shape: 'rect' },
-    public:    { x: 815, y: 630, w: 150, h: 56, shape: 'pill' }
+    users:     { x: 110,  y: 390, w: 170, h: 60, shape: 'pill' },
+    review:    { x: 380,  y: 170, w: 176, h: 92, shape: 'diamond' },
+    photo:     { x: 380,  y: 390, w: 176, h: 92, shape: 'diamond' },
+    profile:   { x: 380,  y: 610, w: 176, h: 92, shape: 'diamond' },
+    database:  { x: 710,  y: 390, w: 176, h: 80, shape: 'rect' },
+    model:     { x: 1090, y: 390, w: 176, h: 80, shape: 'rect' },
+    estimate:  { x: 1090, y: 170, w: 176, h: 92, shape: 'diamond' },
+    partners:  { x: 1090, y: 590, w: 176, h: 60, shape: 'pill' },
+    marketing: { x: 710,  y: 690, w: 176, h: 84, shape: 'rect' },
+    public:    { x: 1090, y: 720, w: 176, h: 60, shape: 'pill' }
   };
   var ROUTES = { // waypoints for edges that would otherwise cross the chart
-    'estimate>users': [[815, 40], [95, 40]],
-    'marketing>users': [[95, 560]]
+    'estimate>users': [[1090, 50], [110, 50]],
+    'marketing>users': [[110, 690]]
   };
   var KIND = { actor: 'Person or group', action: 'Step', system: 'Cal AI system' };
   var TOUR = ['users', 'photo', 'database', 'model', 'estimate', 'users'];
@@ -210,7 +211,7 @@
     var fig = $('#pipeline'), wrap = $('#pipeline-svg-wrap'), panel = $('#pipeline-panel');
     if (!fig || !data) return;
     var nodes = {}; data.nodes.forEach(function (n) { nodes[n.id] = n; });
-    var root = svg('svg', { viewBox: '8 22 905 646', role: 'group', 'aria-label': 'Interactive flow chart of how a meal photo moves through Cal AI. Use Tab to move between steps and Enter to select one.' });
+    var root = svg('svg', { viewBox: VIEW.x + ' ' + VIEW.y + ' ' + VIEW.w + ' ' + VIEW.h, role: 'group', 'aria-label': 'Interactive flow chart of how a meal photo moves through Cal AI. Use Tab to move between steps and Enter to select one.' });
     var defs = svg('defs');
     ['dim', 'on'].forEach(function (k) {
       var m = svg('marker', { id: 'arrow-' + k, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
@@ -229,7 +230,7 @@
       var A = LAYOUT[e.from], B = LAYOUT[e.to];
       var key = [e.from, e.to].sort().join('|');
       var n = pairCount[key], j = pairSeen[key] = (pairSeen[key] || 0) + 1;
-      var off = n > 1 ? (j - (n + 1) / 2) * 18 : 0;
+      var off = n > 1 ? (j - (n + 1) / 2) * 24 : 0;
       var pts;
       var route = ROUTES[e.from + '>' + e.to];
       if (route) {
@@ -249,24 +250,55 @@
       g.appendChild(path);
       gEdges.appendChild(g);
 
-      // label at the middle of the longest segment
-      var best = 0, mid = [0, 0];
-      for (var s = 0; s < pts.length - 1; s++) {
-        var L = Math.hypot(pts[s + 1][0] - pts[s][0], pts[s + 1][1] - pts[s][1]);
-        if (L > best) { best = L; mid = [(pts[s][0] + pts[s + 1][0]) / 2, (pts[s][1] + pts[s + 1][1]) / 2]; }
-      }
-      var lg = svg('g', { class: 'elabel' });
-      if (e.label) {
-        var lines = wrapLabel(e.label, 24), wdt = Math.max.apply(null, lines.map(function (l) { return l.length; })) * 6.4 + 14, hgt = lines.length * 15 + 8;
-        lg.appendChild(svg('rect', { x: mid[0] - wdt / 2, y: mid[1] - hgt / 2, width: wdt, height: hgt, rx: 4 }));
+      return { e: e, g: g, path: path, pts: pts };
+    });
+
+    // Labels are placed only for highlighted arrows, at the first spot along the
+    // arrow that does not cover a box or another label.
+    function overlapArea(a, b) {
+      var ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      return ox > 0 && oy > 0 ? ox * oy : 0;
+    }
+    var nodeBoxes = Object.keys(LAYOUT).map(function (id) {
+      var L = LAYOUT[id]; return { x: L.x - L.w / 2 - 6, y: L.y - L.h / 2 - 6, w: L.w + 12, h: L.h + 12 };
+    });
+    function placeLabels(list) {
+      while (gLabels.firstChild) gLabels.removeChild(gLabels.firstChild);
+      var placed = [];
+      list.forEach(function (x) {
+        if (!x.e.label) return;
+        var lines = wrapLabel(x.e.label, 16);
+        var w = Math.max.apply(null, lines.map(function (l) { return l.length; })) * 6.8 + 18, h = lines.length * 15 + 10;
+        var segs = [];
+        for (var s = 0; s < x.pts.length - 1; s++) segs.push([x.pts[s], x.pts[s + 1]]);
+        segs.sort(function (a, b) { return Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]) - Math.hypot(a[1][0] - a[0][0], a[1][1] - a[0][1]); });
+        var best = null, bestScore = Infinity;
+        segs.forEach(function (sg) {
+          var len = Math.hypot(sg[1][0] - sg[0][0], sg[1][1] - sg[0][1]) || 1;
+          var nx = -(sg[1][1] - sg[0][1]) / len, ny = (sg[1][0] - sg[0][0]) / len; // unit normal
+          [0, 1, -1, 2, -2, 3, -3].forEach(function (step) {
+            var shift = step * (Math.abs(nx) * (w / 2 + 6) + Math.abs(ny) * (h / 2 + 6)) / 1.6;
+            [0.5, 0.38, 0.62, 0.26, 0.74, 0.15, 0.85].forEach(function (t) {
+              var cx = sg[0][0] + (sg[1][0] - sg[0][0]) * t + nx * shift, cy = sg[0][1] + (sg[1][1] - sg[0][1]) * t + ny * shift;
+              var box = { x: cx - w / 2, y: cy - h / 2, w: w, h: h };
+              var score = Math.abs(step) * 40 + Math.abs(t - 0.5) * 30;
+              nodeBoxes.forEach(function (b) { score += overlapArea(box, b); });
+              placed.forEach(function (b) { score += overlapArea(box, b) * 2; });
+              if (box.x < VIEW.x || box.y < VIEW.y || box.x + w > VIEW.x + VIEW.w || box.y + h > VIEW.y + VIEW.h) score += 5000;
+              if (score < bestScore) { bestScore = score; best = box; }
+            });
+          });
+        });
+        placed.push(best);
+        var lg = svg('g', { class: 'elabel' });
+        lg.appendChild(svg('rect', { x: best.x, y: best.y, width: best.w, height: best.h, rx: 4 }));
         lines.forEach(function (l, k) {
-          var t = svg('text', { x: mid[0], y: mid[1] - hgt / 2 + 16 + k * 15, 'text-anchor': 'middle' });
+          var t = svg('text', { x: best.x + best.w / 2, y: best.y + 17 + k * 15, 'text-anchor': 'middle' });
           t.textContent = l; lg.appendChild(t);
         });
-      }
-      gLabels.appendChild(lg);
-      return { e: e, g: g, path: path, label: lg };
-    });
+        gLabels.appendChild(lg);
+      });
+    }
 
     var nodeEls = {};
     Object.keys(LAYOUT).forEach(function (id) {
@@ -293,7 +325,8 @@
     wrap.appendChild(root);
 
     function clearHi() {
-      fig.classList.remove('has-sel', 'many');
+      fig.classList.remove('has-sel');
+      placeLabels([]);
       Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.remove('on', 'sel'); nodeEls[k].setAttribute('aria-pressed', 'false'); });
       edgeEls.forEach(function (x) { x.g.classList.remove('on'); x.path.setAttribute('marker-end', 'url(#arrow-dim)'); });
     }
@@ -321,8 +354,7 @@
       nodeEls[id].setAttribute('aria-pressed', 'true');
       var conns = edgeEls.filter(function (x) { return x.e.from === id || x.e.to === id; });
       conns.forEach(function (x) { lightEdge(x); nodeEls[x.e.from].classList.add('on'); nodeEls[x.e.to].classList.add('on'); });
-      // busy nodes: keep the chart readable and list the labels in the panel instead
-      fig.classList.toggle('many', conns.length > 4);
+      placeLabels(conns);
       panel.textContent = '';
       panel.appendChild(el('p', { class: 'mono label-quiet' }, KIND[n.kind]));
       panel.appendChild(el('h4', null, n.label));
@@ -349,7 +381,7 @@
       var edge = null;
       if (i > 0) {
         edge = edgeEls.filter(function (x) { return x.e.from === TOUR[i - 1] && x.e.to === id; })[0];
-        if (edge) lightEdge(edge);
+        if (edge) { lightEdge(edge); placeLabels([edge]); }
       }
       panel.textContent = '';
       panel.appendChild(el('p', { class: 'mono label-quiet' }, 'Follow the photo · step ' + (i + 1) + ' of ' + TOUR.length));
