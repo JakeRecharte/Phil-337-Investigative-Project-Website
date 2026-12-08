@@ -152,7 +152,7 @@
       summary.appendChild(grid);
       summary.appendChild(el('p', { class: 'summary-line' }, 'Two drinks, one tester. A starting point, not proof.'));
       var btns = el('div', { class: 'btn-row' });
-      var read = el('a', { class: 'btn', href: '#part-1' }, 'Read the investigation');
+      var read = el('a', { class: 'btn', href: '#evidence' }, 'Read the investigation');
       var again = el('button', { type: 'button', class: 'btn ghost' }, 'Guess again');
       again.addEventListener('click', function () { guesses = []; showDrink(0); slider.focus(); });
       btns.appendChild(read); btns.appendChild(again);
