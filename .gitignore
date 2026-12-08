@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Streamlit: secrets must never be committed (config.toml is fine to commit)
+.streamlit/secrets.toml
+
+# Local env files
+.env
+.env.*
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Exports and scratch (e.g. "Save as PDF" backups, audit CSVs)
+*.pdf
+exports/
+scratch/
+
+# Original upload archive
+*.zip
