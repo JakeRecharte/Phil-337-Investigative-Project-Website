@@ -258,7 +258,6 @@ a.cite:hover{color:var(--amber)}
 .works-cited li{padding-left:2.2rem;text-indent:-2.2rem;margin-bottom:.9rem;overflow-wrap:anywhere}
 .works-cited li:target{background:rgba(255,169,77,.12);outline:2px solid var(--amber);outline-offset:4px}
 .works-cited .back{font:500 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;margin-left:.4rem}
-.credit{border-left:4px solid var(--amber);padding-left:.9rem}
 :target{scroll-margin-top:5rem}
 
 .site-foot{border-top:1px solid var(--line);padding:2rem clamp(1.25rem,8vw,11rem);color:var(--ink-3);font-size:.9rem}
