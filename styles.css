@@ -117,7 +117,33 @@ input[type=range]{width:100%;accent-color:var(--amber);height:2rem;margin:0;curs
 h2{font-weight:900;font-size:clamp(2rem,4.2vw,3.1rem);line-height:1;letter-spacing:-.03em;margin:0}
 h3{font-weight:800;font-size:1.3rem;letter-spacing:-.01em;margin:2.6rem 0 .6rem}
 h4{font-weight:700;font-size:1.05rem;margin:1.8rem 0 .4rem}
-.evidence-title{color:var(--ink);border-left:4px solid var(--amber);padding-left:.8rem;line-height:1.4}
+/* fact labels: a nutrition label of numbers already in the text */
+.fact-label{background:var(--paper);color:var(--paper-ink);border:3px solid #000;padding:.7rem .9rem .8rem;margin:0 0 2rem;max-width:22rem;font-size:.95rem;line-height:1.3}
+.fact-label a{color:#7a3700}
+.fl-title{font-weight:900;font-size:1.7rem;letter-spacing:-.02em;line-height:1;margin:0 0 .35rem}
+.fl-rule-thick{height:10px;background:#000;margin-bottom:.15rem}
+.fl-rule-mid{height:5px;background:#000;margin:.15rem 0 .45rem}
+.fl-row{display:flex;justify-content:space-between;gap:1rem;padding:.32rem 0;border-bottom:1px solid #000}
+.fl-row:last-of-type{border-bottom:0}
+.fl-row b{font-weight:800;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fl-foot{font-size:.8rem;margin:0}
+.fl-note{font-size:.8rem;font-weight:700;margin:.4rem 0 0;padding-top:.4rem;border-top:1px solid #000}
+@media (min-width:1400px){
+  .fact-label{float:right;width:18rem;margin:0 calc(-18rem - 2.5rem) 1rem 1.5rem;clear:right}
+  .fact-label.in-flow{float:none;width:auto;margin:0 0 2rem}
+}
+/* source cards */
+.source-card{border:1px solid var(--line);border-top:6px solid var(--amber);background:var(--panel);padding:1rem 1.1rem .3rem;margin:1rem 0 1.4rem}
+.sc-meta{color:var(--amber);margin:0 0 .35rem}
+.sc-meta em{font-style:normal}
+.sc-title{margin:0 0 .4rem;font-size:1.15rem;line-height:1.3}
+.sc-ref{font-size:.9rem;margin:0 0 .8rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.sc-tag{font:500 .68rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:.35rem .6rem}
+/* callbacks to the opening test */
+.callback{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:baseline;border-left:4px solid var(--amber);padding:.5rem 0 .5rem .9rem;background:rgba(255,169,77,.06);font-size:.95rem}
+.callback a{font-weight:700}
+.callback a::before{content:"\2191\00a0"}
+.callback span{color:var(--ink-2)}
 p{margin:0 0 1.1rem}
 .lede{font-size:1.35rem;line-height:1.45;font-weight:600}
 .pull{margin:2.2rem 0;padding:1rem 0;border-top:6px solid var(--amber);border-bottom:1px solid var(--line);font-weight:800;font-size:clamp(1.35rem,2.6vw,1.75rem);line-height:1.25;letter-spacing:-.015em}
@@ -236,8 +262,9 @@ a.cite:hover{color:var(--amber)}
 .not-written strong{color:var(--red);text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);font-size:.9rem;display:block;margin-bottom:.2rem}
 
 /* audit */
-.audit{max-width:var(--wide)}
+.audit{margin:3.5rem calc(50% - min(50vw - 1.25rem, 31rem)) 0}
 .audit > p{max-width:var(--measure)}
+.audit h3{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:900;letter-spacing:-.02em;margin:0 0 1rem}
 .audit-privacy{border-left:4px solid var(--amber);padding-left:.9rem;color:var(--ink-2)}
 .audit-form{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem 1rem;margin:1.6rem 0;padding:1.2rem;border:1px solid var(--line);background:var(--panel)}
 .field{display:flex;flex-direction:column;gap:.3rem}
@@ -281,7 +308,9 @@ a.cite:hover{color:var(--amber)}
   .toc{display:none}
   h1{font-size:26pt}
   .part{padding-top:1.5rem;max-width:none}
-  .fig-wide,.reviews,.fiction{margin-left:0;margin-right:0}
+  .fig-wide,.reviews,.fiction,.audit{margin-left:0;margin-right:0}
+  .fact-label{float:none;margin:0 0 1rem;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .callback a::before{content:none}
   .js .pipeline .pipeline-steps{display:block!important}
   .reviews{grid-template-columns:1fr 1fr 1fr}
   details > *{display:block}
