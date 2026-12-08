@@ -434,11 +434,16 @@
       var note = document.getElementById(btn.getAttribute('aria-controls'));
       if (!note) return;
       pairs.push([btn, note]);
-      btn.addEventListener('click', function () {
+      function toggle() {
         var open = btn.getAttribute('aria-expanded') === 'true';
         btn.setAttribute('aria-expanded', String(!open));
         note.hidden = open;
         align();
+      }
+      btn.addEventListener('click', toggle);
+      // The trigger is an inline span so its highlight can wrap with the sentence; give it button keys.
+      btn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); toggle(); }
       });
     });
     function align() {
