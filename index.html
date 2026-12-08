@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="A class investigation into how accurately Cal AI estimates calories from photos of different cuisines. PHIL337-01, SDSU.">
+<title>Cal AI Food Calorie Recognition Software Inaccuracies Investigation</title>
+<link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip-link" href="#part-1">Skip to the article</a>
+
+<header class="site-nav">
+  <a class="brand" href="#top">Jake Recharte</a>
+  <nav aria-label="Sections">
+    <ol>
+      <li><a href="#part-1"><span class="mono">01</span> Exposé</a></li>
+      <li><a href="#part-2"><span class="mono">02</span> Pipeline</a></li>
+      <li><a href="#part-3"><span class="mono">03</span> Memo</a></li>
+      <li><a href="#part-4"><span class="mono">04</span> Verdict</a></li>
+      <li><a href="#audit">Audit</a></li>
+    </ol>
+  </nav>
+  <a class="pill" href="#sources">Sources</a>
+</header>
+
+<main id="top">
+
+<!-- ============ OPENING (Draft 3: split screen) ============ -->
+<section class="hero" aria-labelledby="title">
+  <div class="hero-left">
+    <div class="rule-amber" aria-hidden="true"></div>
+    <p class="kicker">An investigation · PHIL337-01: Ethics and Artificial Intelligence</p>
+    <h1 id="title">Cal AI Food Calorie Recognition Software Inaccuracies Investigation</h1>
+    <p class="byline mono">Jake Recharte · Professor Whaley · 7 December 2026</p>
+    <ol class="toc">
+      <li><a href="#part-1"><span class="mono">01</span><span>Exposé</span></a></li>
+      <li><a href="#part-2"><span class="mono">02</span><span>Fine print</span></a></li>
+      <li><a href="#part-3"><span class="mono">03</span><span>The memo</span></a></li>
+      <li><a href="#part-4"><span class="mono">04</span><span>Verdict</span></a></li>
+    </ol>
+  </div>
+
+  <div class="hero-right" id="guess">
+    <!-- Interaction A. Shown by app.js; without JavaScript the results table below is shown instead. -->
+    <div class="guess-game" id="guess-game" hidden>
+      <p class="mono label-quiet" id="guess-step">Guess the calories · 1 of 2</p>
+      <figure class="guess-photo">
+        <img id="guess-img" src="images/boba-photo.jpg" width="946" height="540"
+             alt="A brown sugar milk tea from It's Boba Time in a clear cup with an orange logo. No calorie number is shown.">
+        <figcaption id="guess-caption">Brown sugar milk tea, It's Boba Time</figcaption>
+      </figure>
+      <div class="guess-controls" id="guess-controls">
+        <label for="guess-slider" class="guess-readout">
+          <output id="guess-value" for="guess-slider">400</output>
+          <span class="mono label-quiet">kcal · your guess</span>
+        </label>
+        <input type="range" id="guess-slider" min="100" max="700" step="5" value="400">
+        <div class="scale-ends mono" aria-hidden="true"><span>100</span><span>700</span></div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="guess-lock">Lock in my guess</button>
+          <button type="button" class="btn ghost" id="guess-skip">Skip to results</button>
+        </div>
+      </div>
+      <div class="guess-reveal" id="guess-reveal" hidden></div>
+      <div class="guess-summary" id="guess-summary" hidden></div>
+      <p class="sr-only" aria-live="polite" id="guess-live"></p>
+    </div>
+
+    <div class="results-static" id="results-static">
+      <p class="mono label-quiet">The two tests</p>
+      <table class="label-table">
+        <caption>Cal AI's estimate against the listed value. Two drinks, one tester. A starting point, not proof.</caption>
+        <thead><tr><th scope="col">Drink</th><th scope="col">App</th><th scope="col">Listed</th><th scope="col">Error</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Brown sugar milk tea, It's Boba Time</th><td>300</td><td>410</td><td>110 under, −26.8%</td></tr>
+          <tr><th scope="row">Mango smoothie, Costco</th><td>375</td><td>360</td><td>15 over, +4.2%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PART ONE ============ -->
+<article class="article">
+
+<section class="part" id="part-1" aria-labelledby="part-1-title">
+  <header class="part-head">
+    <div class="rule-thick" aria-hidden="true"></div>
+    <p class="part-num mono">Part 01</p>
+    <h2 id="part-1-title">Part 1: Exposé On AI Food Calorie Recognition</h2>
+  </header>
+
+  <h3>Investigative Subject:</h3>
+  <p class="lede">Unrealistic and Inaccurate readings from AI food tracking apps across different cuisines misleading consumers into false dieting.</p>
+
+  <h3>The Hook:</h3>
+  <figure class="fig fig-scan">
+    <a class="zoom" href="images/boba-scan.jpg">
+      <img src="images/boba-scan.jpg" width="946" height="1439" loading="lazy"
+           alt="Cal AI screenshot of the brown sugar milk tea, labeled Boba Milk Tea: 300 calories, 3 g protein, 50 g carbs, 7 g fat.">
+    </a>
+    <figcaption>Cal AI's estimate for the brown sugar milk tea: 300 calories.</figcaption>
+  </figure>
+
+  <p>Here is a picture of a brown sugar milk tea from It’s Boba Time, where the app estimated 300 calories, however the company's website <a href="https://itsbobatime.com/file/ItsBobaTime-Nutrition_Fact_Sheet_2026.pdf">nutrition sheet</a>, labels it as 410 calories (<a class="cite" id="cite-bobatime-1" href="#src-bobatime">It's Boba Time</a>).</p>
+  <p>On the other side, here is the same process done on a common American drink, a mango fruit smoothie, specifically from Costco.</p>
+
+  <div class="fig-pair">
+    <figure class="fig fig-scan">
+      <a class="zoom" href="images/smoothie-scan.jpg">
+        <img src="images/smoothie-scan.jpg" width="946" height="1384" loading="lazy"
+             alt="Cal AI screenshot of the Costco mango smoothie, labeled Mango Smoothie: 375 calories, 4 g protein, 93 g carbs, 1 g fat.">
+      </a>
+      <figcaption>Cal AI's estimate for the mango smoothie: 375 calories.</figcaption>
+    </figure>
+    <figure class="fig fig-scan">
+      <a class="zoom" href="images/smoothie-label.png">
+        <img src="images/smoothie-label.png" width="1138" height="1374" loading="lazy"
+             alt="Nutrition Facts label for one order (454 g) of mango smoothie: 360 calories, 0 g fat, 87 g carbohydrate, 78 g sugars, 2 g protein.">
+      </a>
+      <figcaption>Nutrition label listing 360 calories. Screenshot source unknown.</figcaption>
+    </figure>
+  </div>
+
+  <p>The results are actually quite accurate however in this case, only yielding a difference of 15 calories opposed to 110 (<a class="cite" id="cite-mynetdiary-1" href="#src-mynetdiary">"Calories in Mango Smoothie"</a>). Both are Sweet beverages, it's just the common American smoothie scores significantly more accurately than the popular Asian boba.</p>
+
+  <h3>Problem Summary:</h3>
+  <p>In the last year the rise of AI photo calorie tracking apps has gotten mainstream attention through aggressive marketing campaigns to both the fitness and general health communities on social media. Cal AI is currently the largest dedicated AI tracking app, with approximately 15 million downloads (<a class="cite" id="cite-bort-myfitnesspal-1" href="#src-bort-myfitnesspal">Bort, "MyFitnessPal"</a>). They primarily sponsor videos showing a content creator simply snapping a picture of their meal and getting all of the relevant nutritional information in mere seconds, promising an easier way for viewers to hit their health goals.</p>
+  <blockquote class="pull" aria-hidden="true">Both independent tests and research studies show the technology and models, however, are consistently inaccurate with certain data sets, particularly in the case of Asian dishes.</blockquote>
+  <p>Both independent tests and research studies show the technology and models, however, are consistently inaccurate with certain data sets, particularly in the case of Asian dishes (<a class="cite" id="cite-li-1" href="#src-li">Li et al.</a>; <a class="cite" id="cite-liu-1" href="#src-liu">Liu et al.</a>). The app has shown to give users far less accurate readings on Asian cuisine than western counterparts, causing an unacknowledged harm to users. As a consequence, users consuming ethnic Asian dishes are paying for a subscription that doesn't serve them as well as it serves users eating Western dishes.</p>
+
+  <h3>Evidence List:</h3>
+  <h4 class="evidence-title">Li, Yin, Choi, Chan, Allman-Farinelli &amp; Chen (2024), <em>Nutrients</em> 16(15):2573, doi 10.3390/nu16152573. (Gathered by Claude Sonnet)</h4>
+  <p>The university's press summary adds that beef pho calories were overestimated by 49% and pearl milk tea underestimated by up to 76% (<a class="cite" id="cite-sydney-1" href="#src-sydney">University of Sydney</a>). There is a small reliability/sampling issue though, so it's a small test.</p>
+
+  <h4 class="evidence-title">"Deep Learning in Food Image Recognition: A Comprehensive Review," Applied Sciences (2025), doi 10.3390/app15147626. (Gathered by Claude Sonnet)</h4>
+  <p>The research reports that while deep learning food image recognition models score within a reasonable range, 92.4%, on the Western-dish Food-101 benchmark. However on the mixed-dish ISIA Food-200 data set the reliability was significantly degraded, sitting at 72.92% (<a class="cite" id="cite-liu-2" href="#src-liu">Liu et al.</a>). This points to a discrepancy between the reliability in tracking western dishes and Asian dishes using services like Cal AI</p>
+
+  <!-- Interaction B: research comparison -->
+  <figure class="fig-wide bench" aria-labelledby="bench-cap">
+    <div class="bench-label">
+      <p class="bench-title">Recognition accuracy</p>
+      <div class="rule-thin" aria-hidden="true"></div>
+      <div class="bench-row">
+        <span class="bench-name">Food-101 <small>Western dishes</small></span>
+        <span class="bench-track"><span class="bench-bar" style="--w:92.4%"></span></span>
+        <span class="bench-val">92.4%</span>
+      </div>
+      <div class="bench-row">
+        <span class="bench-name">ISIA Food-200 <small>mixed dishes</small></span>
+        <span class="bench-track"><span class="bench-bar alt" style="--w:72.92%"></span></span>
+        <span class="bench-val">72.92%</span>
+      </div>
+      <div class="bench-axis mono" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+      <div class="rule-thick" aria-hidden="true"></div>
+    </div>
+    <figcaption id="bench-cap">Best reported accuracy on two research benchmarks (<a class="cite" id="cite-liu-3" href="#src-liu">Liu et al.</a>). These are research models, not Cal AI itself. The axis starts at 0.</figcaption>
+  </figure>
+
+  <h3>Instagram Rebuttals / Call Outs</h3>
+  <ul class="link-list">
+    <li><a href="https://www.instagram.com/p/DKz2sCERqci/">https://www.instagram.com/p/DKz2sCERqci/</a></li>
+    <li><a href="https://www.instagram.com/p/DJ4fS36oLmM/">https://www.instagram.com/p/DJ4fS36oLmM/</a></li>
+  </ul>
+  <p>The first video depicts the founder “debunking” or rebutting a content creators expose of Cal Ai (<a class="cite" id="cite-calai-sorry-1" href="#src-calai-sorry">Cal AI, "Sorry"</a>). They point out that, of course, the AI cannot track everything, and is prone to mistakes by pushing a bar of high calorie chocolate into a bowl of oats. The scanner, of course, does not recognize what cannot be seen, however that is exactly the point. There is no way for it to tell how much oil, whether you used low calorie or high calorie versions of food products, etc. It is just inherently inaccurate when it lacks context, again mentioning Asian cuisines among others that often use large sums of oil that go unaccounted for. Even more the founder tries to gloss over some important facts too, as the second video had already pointed out before the founder's post, regardless of the bar, it still underestimates the calories by around 300 (<a class="cite" id="cite-elliotfoxx-1" href="#src-elliotfoxx">elliotfoxx</a>).</p>
+
+  <h3>User Reviews/ Testimonials Against Cal AI</h3>
+  <div class="reviews">
+    <figure class="review">
+      <a class="zoom" href="images/review-itstyleru.jpg">
+        <img src="images/review-itstyleru.jpg" width="1242" height="857" loading="lazy" alt="One-star App Store review by itstyleru, Aug 27, titled Calories are way too low. Full text below.">
+      </a>
+      <figcaption>
+        <details>
+          <summary>Transcript: itstyleru, “Calories are way too low”</summary>
+          <p>First of all. It says they’ll notify you before the trial ends. They did not so I apparently paid for this for a year. Sweet. It’s WAY low on calories with every meal. Remember it doesn’t know what you cook with so all butter and oil is not accounted for. It’s not just these guys, but conceptually the problem with photo calorie trackers. You will get fat if you followed this to a T and they should be clear about that. The one star is for the $30 I paid you that I didn’t want to.</p>
+        </details>
+      </figcaption>
+    </figure>
+    <figure class="review">
+      <a class="zoom" href="images/review-mahn.jpg">
+        <img src="images/review-mahn.jpg" width="1242" height="1204" loading="lazy" alt="One-star App Store review by Robert Mahn, Sep 2, titled Undercounting Calories. Full text below.">
+      </a>
+      <figcaption>
+        <details>
+          <summary>Transcript: Robert Mahn, “Undercounting Calories”</summary>
+          <p>I went to Panda Express and got the combination plate with Chow Mein, Orange Chicken and Beijing Beef. I snapped a picture of my food and the app said my meal was 591 calories total. The Chow Mein or Chop Suey was supposedly 256 calories, Orange Chicken 231, and Beijing Beef 104! lol</p>
+          <p>In reality that portion of Chow Mein is 510 calories, Orange Chicken 490, and Beijing Beef 470 calories. I’m a reasonable man so I tried to fix the issue by typing in the app that it’s Panda Express but it didn’t change anything!</p>
+          <p>Please fix this issue. Starting to worry how many other times it’s been inaccurate....</p>
+        </details>
+      </figcaption>
+    </figure>
+    <figure class="review">
+      <a class="zoom" href="images/review-techno3712.jpg">
+        <img src="images/review-techno3712.jpg" width="1242" height="813" loading="lazy" alt="One-star App Store review by Techno3712, Sep 4, titled Inaccurate Scanning. Full text below.">
+      </a>
+      <figcaption>
+        <details>
+          <summary>Transcript: Techno3712, “Inaccurate Scanning”</summary>
+          <p>Was inaccurate in my very first scan of my breakfast, misidentifying the tofu, carrots, onions, garlic, potatoes, korean squash, and rice from my doenjang jiggae as “chicken and vegetables,” and not being able to identify the ingredients. Where is the chicken? Granted Korean food is very niche but if I’m gonna be forced to pay money to use an app then I’d better get my money’s worth.</p>
+        </details>
+      </figcaption>
+    </figure>
+  </div>
+  <p>While the app boasts a positive review score, here as some users pointing out issues they had with tracking, and most commonly Asian dishes are pointed out to have been under-reported on calories by users (<a class="cite" id="cite-itstyleru-1" href="#src-itstyleru">itstyleru</a>; <a class="cite" id="cite-mahn-1" href="#src-mahn">Mahn</a>; <a class="cite" id="cite-techno3712-1" href="#src-techno3712">Techno3712</a>).</p>
+
+  <h3 id="disclaimer">Disclaimer:</h3>
+  <p>Many of my sources, while gathered by artificial intelligence, are reviewed personally and the information is compiled and put into my own words (<a class="cite" id="cite-claude-1" href="#src-claude">"Research Help"</a>).</p>
+</section>
+
+<!-- ============ PART TWO ============ -->
+<section class="part" id="part-2" aria-labelledby="part-2-title">
+  <header class="part-head">
+    <div class="rule-thick" aria-hidden="true"></div>
+    <p class="part-num mono">Part 02</p>
+    <h2 id="part-2-title">Part Two: Fine print breakdown</h2>
+  </header>
+
+  <p>Cal AI markets themselves as being an accurate and easy to use diet assisting app. But they claim no authority on the subject in their terms of service, to shield themselves legally from inaccuracy and user harm (<a class="cite" id="cite-calai-terms-1" href="#src-calai-terms">Cal AI, "Terms"</a>). In the same fine print they mark their app as only 80% accurate (<a class="cite" id="cite-calai-faq-1" href="#src-calai-faq">Cal AI, "Frequently"</a>), a far cry from how accurate it is depicted by their ads on social media platforms. Further there is no prominent disclaimer showing this accuracy on ads or main pages of the app, leading users to believe it's more accurate than it is. There is no disclaimer that certain types of ethnic foods are known to be incredibly inaccurate with the service either.</p>
+  <blockquote class="pull" aria-hidden="true">In the same fine print they mark their app as only 80% accurate, a far cry from how accurate it is depicted by their ads on social media platforms.</blockquote>
+  <p>Additionally user information, everything from photos sent to Cal AI for estimates, posts, clicks, everything, under their user license they have the irrevocable ability to use your data without compensation (<a class="cite" id="cite-calai-terms-2" href="#src-calai-terms">Cal AI, "Terms"</a>). This data can under their terms be sold to other companies, processed into their marketing strategy and visual model, or even published without transparency. They do not need to notify users of these actions either, as by their terms use of the app is consent to do so.</p>
+
+  <h3>Flow Chart Visualization:</h3>
+  <!-- Interaction C: follow your photo. app.js draws the chart from data/site-data.json. -->
+  <figure class="fig-wide pipeline" id="pipeline" aria-labelledby="pipeline-cap">
+    <div class="pipeline-tools" hidden>
+      <button type="button" class="btn" id="tour-start">Follow the photo</button>
+      <button type="button" class="btn ghost" id="tour-next" hidden>Next step</button>
+      <button type="button" class="btn ghost" id="tour-reset" hidden>Show everything</button>
+    </div>
+    <div class="pipeline-stage">
+      <div class="pipeline-svg-wrap" id="pipeline-svg-wrap"></div>
+      <aside class="pipeline-panel" id="pipeline-panel" aria-live="polite">
+        <p class="mono label-quiet">Select a step</p>
+        <p>Choose any box in the chart to see what happens there and which sources back it up.</p>
+      </aside>
+    </div>
+    <ol class="pipeline-steps" id="pipeline-steps">
+      <li><b>Cal AI Users</b> send an <b>Input Photo</b>, create a required <b>User Profile</b>, and look at the estimate (<b>Review Output</b>).</li>
+      <li>The photo, profile data and accuracy records go to the <b>Cal AI Database</b>.</li>
+      <li>The database sends the photo to the <b>Cal AI Vision Model</b> for evaluation, and its data is used to train the model.</li>
+      <li>The model uses its training to produce a <b>Calorie Estimate</b>, which is shown back to users.</li>
+      <li>The database's analytics feed the <b>Cal AI Marketing strategy</b>, which pushes ads to social media (<b>Public Information</b>) and gets more users.</li>
+      <li>User data can be sold to <b>Cal AI Partners</b>. Data from partners and public information is obtained for training and analytics.</li>
+    </ol>
+    <figcaption id="pipeline-cap">How a meal photo moves through Cal AI, rebuilt from my flow chart. The arrow to partners reads “User Data Can Be Sold to Partners”: the privacy notice says Cal AI does not expressly sell information, but some cookie uses may count as a sale (<a class="cite" id="cite-calai-privacy-1" href="#src-calai-privacy">Cal AI, "Privacy"</a>).</figcaption>
+  </figure>
+</section>
+
+<!-- ============ PART THREE ============ -->
+<section class="part" id="part-3" aria-labelledby="part-3-title">
+  <header class="part-head">
+    <div class="rule-thick" aria-hidden="true"></div>
+    <p class="part-num mono">Part 03</p>
+    <h2 id="part-3-title">Part Three: Whistleblower Report: The Cal AI Memo</h2>
+  </header>
+
+  <div class="fiction-note" role="note">
+    <p><strong><em>Note:</em></strong> <em>The cover note and memo below are fictional and were written for this assignment. The insider, the review team, and the internal statements and decisions are invented. The public facts they refer to come from my own tests and the sources in the Works Cited.</em></p>
+  </div>
+
+  <div class="fiction" id="memo" aria-label="Fictional document: cover note and memo">
+    <div class="fiction-tag" aria-hidden="true">Fictional document</div>
+    <p class="sr-only">Start of fictional document.</p>
+
+    <div class="memo-paper">
+      <h3 class="memo-h">Cover Note:</h3>
+      <p>I work on the team that reviewed Cal AI after MyFitnessPal finished buying it in December 2025 (<a class="cite" id="cite-ekpotu-1" href="#src-ekpotu">Ekpotu</a>). The memo below is what we sent up to leadership. Nothing in the app or its ads changed afterward. I am sharing it because every group involved has a reason the poor estimates are not “their problem”. Nobody is taking responsibility for the discrepancies, and the people paying for the app have no way of knowing that.</p>
+    </div>
+
+    <div class="memo-paper memo">
+      <h3 class="memo-h">The Memo:</h3>
+      <dl class="memo-meta">
+        <div><dt>To:</dt><dd><span class="redact" role="img" aria-label="redacted">[REDACTED]</span>, VP, Portfolio Integration</dd></div>
+        <div><dt>From:</dt><dd>Legal and Product Risk Review</dd></div>
+        <div><dt>Re:</dt><dd>Cal AI post-acquisition review</dd></div>
+      </dl>
+
+      <h4 class="memo-h">Summary:</h4>
+      <p>Cal AI brought in over $40 million in the last 12 months with a seven-person team (<a class="cite" id="cite-chowdhry-1" href="#src-chowdhry">Chowdhry</a>; <a class="cite" id="cite-ekpotu-2" href="#src-ekpotu">Ekpotu</a>). Its photo estimates have known accuracy problems, worst on high-fat and non-Western dishes. Our current terms however protect us from that risk, so we recommend no changes to terms or services.</p>
+
+      <h4 class="memo-h">Who Is Responsible:</h4>
+      <p>Cal AI's founders run the product and its influencer marketing. MyFitnessPal owns Cal AI, and the private equity firm Francisco Partners owns MyFitnessPal (<a class="cite" id="cite-rehfeldt-1" href="#src-rehfeldt">Rehfeldt</a>). The calorie estimates come from outside AI models built by <button type="button" class="anno" aria-expanded="false" aria-controls="note-vendors">OpenAI and Anthropic</button> (<a class="cite" id="cite-bort-photo-1" href="#src-bort-photo">Bort, "Photo"</a>), so no one in this chain fully controls or can explain a single estimated technical breakdown or root factors.</p>
+      <aside class="anno-note public" id="note-vendors">
+        <p class="anno-kind mono">Public record</p>
+        <p>Cal AI uses models from OpenAI and Anthropic, as reported by TechCrunch (<a class="cite" id="cite-bort-photo-2" href="#src-bort-photo">Bort, "Photo"</a>).</p>
+      </aside>
+
+      <h4 class="memo-h">Example Case:</h4>
+      <p>An outside tester logged a brown sugar milk tea from It's Boba Time. The app estimated 300 calories, but the shop's nutrition sheet lists 410, a 27% undercount while a Costco mango smoothie came within 4% (<a class="cite" id="cite-bobatime-2" href="#src-bobatime">It's Boba Time</a>; <a class="cite" id="cite-mynetdiary-2" href="#src-mynetdiary">"Calories in Mango Smoothie"</a>). The model team could not explain the 300 estimation. The photo goes to the vendor's model, which picks a food and a portion size without showing its reasoning, and the result is matched to a generic database entry. The brown sugar syrup and pearls are not visible in a photo, and we have never tested accuracy by cuisine.</p>
+
+      <h4 class="memo-h">What Is Already Known:</h4>
+      <p>A 2024 study found pearl milk tea underestimated by up to 76% and beef pho overestimated by 49% (<a class="cite" id="cite-sydney-2" href="#src-sydney">University of Sydney</a>). For reference, food recognition models score 92.4% on a Western dish benchmark but 72.92% on a mixed dish dataset (<a class="cite" id="cite-liu-4" href="#src-liu">Liu et al.</a>). A 2026 NIH study found that Cal AI and three other apps undercounted meals by 250 to 345 calories, mostly from missed fat (<a class="cite" id="cite-asn-1" href="#src-asn">American Society for Nutrition</a>). App Store reviews describe Panda Express meals logged far too low and a Korean dish misidentified (<a class="cite" id="cite-mahn-2" href="#src-mahn">Mahn</a>; <a class="cite" id="cite-techno3712-2" href="#src-techno3712">Techno3712</a>). Our accuracy claim has also had to  drop from 90% in early press coverage (<a class="cite" id="cite-bort-photo-3" href="#src-bort-photo">Bort, "Photo"</a>) to <button type="button" class="anno" aria-expanded="false" aria-controls="note-faq">about 80% in the current FAQ</button> (<a class="cite" id="cite-calai-faq-2" href="#src-calai-faq">Cal AI, "Frequently"</a>) to take a more accurate stance in the public.</p>
+      <aside class="anno-note public" id="note-faq">
+        <p class="anno-kind mono">Public record</p>
+        <p>Cal AI's own FAQ puts accuracy at about 80% (<a class="cite" id="cite-calai-faq-3" href="#src-calai-faq">Cal AI, "Frequently"</a>). See Part Two.</p>
+      </aside>
+
+      <h4 class="memo-h">Our Protections:</h4>
+      <p>Our terms state that estimates are approximations and that we are not liable for errors. <button type="button" class="anno" aria-expanded="false" aria-controls="note-cap">Liability is capped at $100</button> or what the user paid in the last year. Disputes go to individual arbitration and <button type="button" class="anno" aria-expanded="false" aria-controls="note-class">class actions are waived</button>, so users affected by the same bias cannot sue together (<a class="cite" id="cite-calai-terms-3" href="#src-calai-terms">Cal AI, "Terms"</a>). Support responses point users to lighting and app updates (<a class="cite" id="cite-calai-faq-4" href="#src-calai-faq">Cal AI, "Frequently"</a>). The main outside risk is the FTC, which has acted against companies that overstated the accuracy of their AI (<a class="cite" id="cite-ftc-1" href="#src-ftc">Federal Trade Commission</a>).</p>
+      <aside class="anno-note public" id="note-cap">
+        <p class="anno-kind mono">Public record</p>
+        <p>Cal AI's terms cap what it owes at $100 (<a class="cite" id="cite-calai-terms-4" href="#src-calai-terms">Cal AI, "Terms"</a>).</p>
+      </aside>
+      <aside class="anno-note public" id="note-class">
+        <p class="anno-kind mono">Public record</p>
+        <p>The terms' arbitration clause blocks a group claim (<a class="cite" id="cite-calai-terms-5" href="#src-calai-terms">Cal AI, "Terms"</a>).</p>
+      </aside>
+
+      <h4 class="memo-h">Recommendation:</h4>
+      <p>Keep the 80% figure in the FAQ and out of ads. <button type="button" class="anno invented" aria-expanded="false" aria-controls="note-audit">Do not run a per-cuisine accuracy audit</button>, since the results could be used against us later, and most importantly do not publicly list this as something we currently know.</p>
+      <aside class="anno-note invented" id="note-audit">
+        <p class="anno-kind mono">Invented for this memo</p>
+        <p>This decision is fictional, like every internal statement in the memo. The <a href="#audit">audit tool</a> below lets readers run the per-cuisine check themselves.</p>
+      </aside>
+    </div>
+    <p class="sr-only">End of fictional document.</p>
+  </div>
+
+  <h3>Investigator's Notes:</h3>
+  <p>The memo shows how responsibility for a wrong estimate is spread across the founders, the parent company, its private equity owner, and the AI vendors, with each able to point at another. Cal AI does not deny its errors. It calls them approximations, blames user conditions like lighting, caps what it owes at $100, and uses its arbitration clause to block a group claim (<a class="cite" id="cite-calai-terms-6" href="#src-calai-terms">Cal AI, "Terms"</a>).</p>
+  <blockquote class="pull" aria-hidden="true">An app that works for most users can still hide a harm concentrated on people who eat Asian and oil-heavy food.</blockquote>
+  <p>From a Kantian view, users are treated as a means to an end (<a class="cite" id="cite-vaughn-1" href="#src-vaughn">Vaughn 135</a>). They pay a subscription, give up their photos for model training, and carry the cost of every error. From a utilitarian view (<a class="cite" id="cite-vaughn-2" href="#src-vaughn">Vaughn 93</a>), an app that works for most users can still hide a harm concentrated on people who eat Asian and oil-heavy food, which is the bias I documented in Checkpoint 1.</p>
+  <p>One correction to Checkpoint 2: I wrote that Cal AI can sell user data. Its privacy policy says it does not directly sell data, but its ad tracking may count as a sale under state law, and the policy allows user data to transfer in an acquisition (<a class="cite" id="cite-calai-privacy-2" href="#src-calai-privacy">Cal AI, "Privacy"</a>), which is what happened here.</p>
+</section>
+
+<!-- ============ PART FOUR (Jake writes this; see content/part-four.md) ============ -->
+<section class="part" id="part-4" aria-labelledby="part-4-title">
+  <header class="part-head">
+    <div class="rule-thick" aria-hidden="true"></div>
+    <p class="part-num mono">Part 04</p>
+    <h2 id="part-4-title">Part Four: The Verdict</h2>
+  </header>
+
+  <h3>Verdict</h3>
+  <div class="not-written" role="note"><strong>Not written yet.</strong> This section is Jake's to write. Do not submit the site while this box is showing.</div>
+
+  <h3>10-year projection</h3>
+  <div class="not-written" role="note"><strong>Not written yet.</strong> This section is Jake's to write. Do not submit the site while this box is showing.</div>
+
+  <h3>Creative resistance</h3>
+  <div class="not-written" role="note"><strong>Not written yet.</strong> This section is Jake's to write. Do not submit the site while this box is showing.</div>
+</section>
+
+<!-- ============ INTERACTION E: THE AUDIT ============ -->
+<section class="part audit" id="audit" aria-labelledby="audit-title">
+  <header class="part-head">
+    <div class="rule-amber" aria-hidden="true"></div>
+    <p class="part-num mono">Run the audit</p>
+    <h2 id="audit-title">The per-cuisine audit</h2>
+  </header>
+  <p>The fictional memo above says not to run a per-cuisine accuracy audit. You can run one here. Scan a dish, find its listed calories from a label, menu or nutrition sheet, and log both. It starts with Jake's two tests.</p>
+  <p class="audit-privacy"><strong>Your entries stay in this browser.</strong> They are saved on your device only and are never sent or shared. Use “Export CSV” to keep a copy.</p>
+
+  <form class="audit-form" id="audit-form" novalidate hidden>
+    <div class="field"><label for="a-dish">Dish</label><input id="a-dish" name="dish" required maxlength="80" autocomplete="off"></div>
+    <div class="field"><label for="a-cuisine">Cuisine</label><input id="a-cuisine" name="cuisine" required maxlength="40" list="cuisine-list" autocomplete="off">
+      <datalist id="cuisine-list"><option value="Asian"><option value="American"></datalist></div>
+    <div class="field"><label for="a-app">App estimate (kcal)</label><input id="a-app" name="app" type="number" inputmode="numeric" min="0" step="1" required></div>
+    <div class="field"><label for="a-ref">Reference calories (kcal)</label><input id="a-ref" name="reference" type="number" inputmode="numeric" min="1" step="1" required></div>
+    <div class="field wide"><label for="a-src">Where the reference came from</label><input id="a-src" name="source" required maxlength="120" placeholder="e.g. shop's nutrition sheet" autocomplete="off"></div>
+    <div class="btn-row wide">
+      <button type="submit" class="btn">Add to audit</button>
+      <button type="button" class="btn ghost" id="audit-export">Export CSV</button>
+      <button type="button" class="btn ghost" id="audit-reset">Reset to Jake's two tests</button>
+    </div>
+    <p class="form-msg wide" id="audit-msg" aria-live="polite"></p>
+  </form>
+
+  <div class="table-scroll">
+    <table class="label-table" id="audit-table">
+      <caption>Logged dishes. Error = (app − reference) ÷ reference × 100.</caption>
+      <thead><tr><th scope="col">Dish</th><th scope="col">Cuisine</th><th scope="col">App</th><th scope="col">Reference</th><th scope="col">Error</th><th scope="col">Reference source</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+      <tbody id="audit-rows">
+        <tr><td>Brown sugar milk tea</td><td>Asian</td><td>300</td><td>410</td><td>−26.8%</td><td>It's Boba Time nutrition sheet</td><td></td></tr>
+        <tr><td>Mango smoothie</td><td>American</td><td>375</td><td>360</td><td>+4.2%</td><td>Nutrition label, source unknown</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-scroll">
+    <table class="label-table" id="audit-summary">
+      <caption>By cuisine: average absolute error and sample size. Small samples are a starting point, not proof.</caption>
+      <thead><tr><th scope="col">Cuisine</th><th scope="col">Dishes (n)</th><th scope="col">Average absolute error</th></tr></thead>
+      <tbody id="audit-summary-rows">
+        <tr><td>Asian</td><td>1</td><td>26.8%</td></tr>
+        <tr><td>American</td><td>1</td><td>4.2%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <noscript><p class="note">The audit form needs JavaScript. The tables above show Jake's two tests.</p></noscript>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="part sources" id="sources" aria-labelledby="sources-title">
+  <header class="part-head">
+    <div class="rule-thick" aria-hidden="true"></div>
+    <p class="part-num mono">Sources</p>
+    <h2 id="sources-title">Works Cited</h2>
+  </header>
+  <ol class="works-cited" id="works-cited">
+    <li id="src-asn">American Society for Nutrition. "Your AI Calorie-Tracking App May Be Off by 345 Calories." <em>ScienceDaily</em>, 26 July 2026, <a href="https://www.sciencedaily.com/releases/2026/07/260726015237.htm">https://www.sciencedaily.com/releases/2026/07/260726015237.htm</a>. <a class="back" href="#cite-asn-1">Back to text</a></li>
+    <li id="src-bort-myfitnesspal">Bort, Julie. "MyFitnessPal Has Acquired Cal AI, the Viral Calorie App Built by Teens." <em>TechCrunch</em>, 2 Mar. 2026, <a href="https://techcrunch.com/2026/03/02/myfitnesspal-has-acquired-cal-ai-the-viral-calorie-app-built-by-teens/">https://techcrunch.com/2026/03/02/myfitnesspal-has-acquired-cal-ai-the-viral-calorie-app-built-by-teens/</a>. <a class="back" href="#cite-bort-myfitnesspal-1">Back to text</a></li>
+    <li id="src-bort-photo">---. "Photo Calorie App Cal AI, Downloaded Over a Million Times, Was Built by Two Teenagers." <em>TechCrunch</em>, 16 Mar. 2025, <a href="https://techcrunch.com/2025/03/16/photo-calorie-app-cal-ai-downloaded-over-a-million-times-was-built-by-two-teenagers/">https://techcrunch.com/2025/03/16/photo-calorie-app-cal-ai-downloaded-over-a-million-times-was-built-by-two-teenagers/</a>. <a class="back" href="#cite-bort-photo-1">Back to text</a></li>
+    <li id="src-calai-faq">Cal AI. "Frequently Asked Questions." <em>Cal AI</em>, Nov. 2026, <a href="https://www.calai.app/faq">https://www.calai.app/faq</a>. Accessed 7 Dec. 2026. <a class="back" href="#cite-calai-faq-1">Back to text</a></li>
+    <li id="src-calai-privacy">---. "Privacy Notice." <em>Cal AI</em>, 21 May 2026, <a href="https://www.calai.app/privacy">https://www.calai.app/privacy</a>. Accessed 7 Dec. 2026. <a class="back" href="#cite-calai-privacy-1">Back to text</a></li>
+    <li id="src-calai-sorry">---. "Sorry if I let you down." <em>Instagram</em>, 12 June 2025, <a href="https://www.instagram.com/p/DKz2sCERqci/">https://www.instagram.com/p/DKz2sCERqci/</a>. <a class="back" href="#cite-calai-sorry-1">Back to text</a></li>
+    <li id="src-calai-terms">---. "Terms and Conditions." <em>Cal AI</em>, 28 Nov. 2025, <a href="https://www.calai.app/tos">https://www.calai.app/tos</a>. Accessed 7 Dec. 2026. <a class="back" href="#cite-calai-terms-1">Back to text</a></li>
+    <li id="src-mynetdiary">"Calories in Mango Smoothie by Costco Food Court and Nutrition Facts." <em>MyNetDiary</em>, <a href="https://www.mynetdiary.com/food/calories-in-mango-smoothie-by-costco-food-court-serving-36118037-0.html">https://www.mynetdiary.com/food/calories-in-mango-smoothie-by-costco-food-court-serving-36118037-0.html</a>. Accessed 7 Dec. 2026. <a class="back" href="#cite-mynetdiary-1">Back to text</a></li>
+    <li id="src-chowdhry">Chowdhry, Amit. "MyFitnessPal Acquires Cal AI to Expand AI-Powered Nutrition Tracking Portfolio." <em>Pulse 2.0</em>, 4 Mar. 2026, <a href="https://pulse2.com/myfitnesspal-acquires-cal-ai-to-expand-ai-powered-nutrition-tracking-portfolio">https://pulse2.com/myfitnesspal-acquires-cal-ai-to-expand-ai-powered-nutrition-tracking-portfolio</a>. <a class="back" href="#cite-chowdhry-1">Back to text</a></li>
+    <li id="src-ekpotu">Ekpotu, Wisdom. "MyFitnessPal Buys Teens' Calorie App After 15M Downloads in 2 Years." <em>eWeek</em>, 3 Mar. 2026, <a href="https://www.eweek.com/news/myfitnesspal-acquires-cal-ai-teen-founders/">https://www.eweek.com/news/myfitnesspal-acquires-cal-ai-teen-founders/</a>. <a class="back" href="#cite-ekpotu-1">Back to text</a></li>
+    <li id="src-elliotfoxx">elliotfoxx. "Last Cal AI vid I promise." <em>Instagram</em>, 20 May 2025, <a href="https://www.instagram.com/p/DJ4fS36oLmM/">https://www.instagram.com/p/DJ4fS36oLmM/</a>. <a class="back" href="#cite-elliotfoxx-1">Back to text</a></li>
+    <li id="src-ftc">Federal Trade Commission. "FTC Order Requires Workado to Back Up Artificial Intelligence Detection Claims." <em>Federal Trade Commission</em>, 28 Apr. 2025, <a href="https://www.ftc.gov/news-events/news/press-releases/2025/04/ftc-order-requires-workado-back-artificial-intelligence-detection-claims">https://www.ftc.gov/news-events/news/press-releases/2025/04/ftc-order-requires-workado-back-artificial-intelligence-detection-claims</a>. <a class="back" href="#cite-ftc-1">Back to text</a></li>
+    <li id="src-bobatime">It's Boba Time. "Nutritional Information." <em>It's Boba Time</em>, Jan. 2026, <a href="https://itsbobatime.com/file/ItsBobaTime-Nutrition_Fact_Sheet_2026.pdf">https://itsbobatime.com/file/ItsBobaTime-Nutrition_Fact_Sheet_2026.pdf</a>. <a class="back" href="#cite-bobatime-1">Back to text</a></li>
+    <li id="src-itstyleru">itstyleru. "Calories are way too low." Review of <em>Cal AI - Calorie Tracker</em>. <em>App Store</em>, Apple, 27 Aug. 2026, <a href="https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616">https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616</a>. <a class="back" href="#cite-itstyleru-1">Back to text</a></li>
+    <li id="src-li">Li, Xinyi, et al. "Evaluating the Quality and Comparative Validity of Manual Food Logging and Artificial Intelligence-Enabled Food Image Recognition in Apps for Nutrition Care." <em>Nutrients</em>, vol. 16, no. 15, 2024, article 2573, <a href="https://doi.org/10.3390/nu16152573">https://doi.org/10.3390/nu16152573</a>. <a class="back" href="#cite-li-1">Back to text</a></li>
+    <li id="src-liu">Liu, Detianjun, et al. "Deep Learning in Food Image Recognition: A Comprehensive Review." <em>Applied Sciences</em>, vol. 15, no. 14, 2025, article 7626, <a href="https://doi.org/10.3390/app15147626">https://doi.org/10.3390/app15147626</a>. <a class="back" href="#cite-liu-1">Back to text</a></li>
+    <li id="src-mahn">Mahn, Robert. "Undercounting Calories." Review of <em>Cal AI - Calorie Tracker</em>. <em>App Store</em>, Apple, 2 Sept. 2026, <a href="https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616">https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616</a>. <a class="back" href="#cite-mahn-1">Back to text</a></li>
+    <li id="src-rehfeldt">Rehfeldt, Courtney. "MyFitnessPal Acquires Rival AI Nutrition-Tracking App." <em>Athletech News</em>, 2 Mar. 2026, <a href="https://athletechnews.com/myfitnesspal-cal-ai-acquisition">https://athletechnews.com/myfitnesspal-cal-ai-acquisition</a>. <a class="back" href="#cite-rehfeldt-1">Back to text</a></li>
+    <li id="src-claude">"Research Help, Source Gathering, Structuring" prompts. <em>Claude</em>, Anthropic, Sept.-Dec. 2026, <a href="https://claude.ai">https://claude.ai</a>. <a class="back" href="#cite-claude-1">Back to text</a></li>
+    <li id="src-techno3712">Techno3712. "Inaccurate Scanning." Review of <em>Cal AI - Calorie Tracker</em>. <em>App Store</em>, Apple, 4 Sept. 2026, <a href="https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616">https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616</a>. <a class="back" href="#cite-techno3712-1">Back to text</a></li>
+    <li id="src-sydney">University of Sydney. "AI Food Tracking Apps Need Improvement to Address Accuracy, Cultural Diversity." <em>University of Sydney</em>, 29 Aug. 2024, <a href="https://sydney.edu.au/news-opinion/news/2024/08/29/ai-food-tracking-apps-need-improvement-to-address-cultural-diversity.html">https://sydney.edu.au/news-opinion/news/2024/08/29/ai-food-tracking-apps-need-improvement-to-address-cultural-diversity.html</a>. <a class="back" href="#cite-sydney-1">Back to text</a></li>
+    <li id="src-vaughn">Vaughn, Lewis. <em>Doing Ethics: Moral Reasoning, Theory, and Contemporary Issues</em>. W. W. Norton. <a class="back" href="#cite-vaughn-1">Back to text</a></li>
+  </ol>
+
+  <h3>Disclaimer</h3>
+  <p>Many of my sources, while gathered by artificial intelligence, are reviewed personally and the information is compiled and put into my own words (<a class="cite" id="cite-claude-2" href="#src-claude">"Research Help"</a>).</p>
+
+  <h3>Website credit</h3>
+  <p class="credit">DRAFT CREDIT, awaiting Jake's approval: This website was built with partial help from Claude (Anthropic) in Claude Code, December 2026. Jake Recharte chose the design and supplied the text, tests, images and sources.</p>
+</section>
+
+</article>
+</main>
+
+<footer class="site-foot">
+  <p class="mono">Jake Recharte · PHIL337-01 · Professor Whaley · SDSU · 2026</p>
+  <p>Coursework. Part Three contains a fictional memo. Not affiliated with Cal AI or MyFitnessPal.</p>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+  <form method="dialog"><button class="btn ghost lightbox-close" aria-label="Close enlarged image">Close</button></form>
+  <img id="lightbox-img" src="" alt="">
+</dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>

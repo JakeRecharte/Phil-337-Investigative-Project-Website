@@ -1,0 +1,337 @@
+{
+  "tests": [
+    {
+      "id": "boba",
+      "dish": "Brown sugar milk tea",
+      "place": "It's Boba Time",
+      "cuisine": "Asian",
+      "app": 300,
+      "reference": 410,
+      "photo": "images/boba-photo.jpg",
+      "scan": "images/boba-scan.jpg",
+      "label": null,
+      "cite": "bobatime",
+      "diff": -110,
+      "errorPct": -26.8
+    },
+    {
+      "id": "smoothie",
+      "dish": "Mango smoothie",
+      "place": "Costco",
+      "cuisine": "American",
+      "app": 375,
+      "reference": 360,
+      "photo": "images/smoothie-photo.jpg",
+      "scan": "images/smoothie-scan.jpg",
+      "label": "images/smoothie-label.png",
+      "cite": "mynetdiary",
+      "diff": 15,
+      "errorPct": 4.2
+    }
+  ],
+  "pipeline": {
+    "nodes": [
+      {
+        "id": "users",
+        "label": "Cal AI Users",
+        "kind": "actor",
+        "detail": "Where the loop starts and ends.",
+        "cite": []
+      },
+      {
+        "id": "photo",
+        "label": "Input Photo",
+        "kind": "action",
+        "detail": "Every meal photo is user content covered by the license in the terms.",
+        "cite": [
+          "calai-terms"
+        ]
+      },
+      {
+        "id": "profile",
+        "label": "User Profile",
+        "kind": "action",
+        "detail": "Account and profile details, body measurements, food and activity data. Some of it can reveal a health condition.",
+        "cite": [
+          "calai-privacy"
+        ]
+      },
+      {
+        "id": "review",
+        "label": "Review Output",
+        "kind": "action",
+        "detail": "Users look at the estimate.",
+        "cite": []
+      },
+      {
+        "id": "database",
+        "label": "Cal AI Database",
+        "kind": "system",
+        "detail": "The license is worldwide, irrevocable, royalty-free, transferable and sublicensable, and covers training AI models.",
+        "cite": [
+          "calai-terms"
+        ]
+      },
+      {
+        "id": "model",
+        "label": "Cal AI Vision Model",
+        "kind": "system",
+        "detail": "Uses models from OpenAI and Anthropic.",
+        "cite": [
+          "bort-photo"
+        ]
+      },
+      {
+        "id": "estimate",
+        "label": "Calorie Estimate",
+        "kind": "action",
+        "detail": "The FAQ puts accuracy at about 80%.",
+        "cite": [
+          "calai-faq"
+        ]
+      },
+      {
+        "id": "marketing",
+        "label": "Cal AI Marketing strategy",
+        "kind": "system",
+        "detail": "Analytics feed ad campaigns.",
+        "cite": []
+      },
+      {
+        "id": "partners",
+        "label": "Cal AI Partners",
+        "kind": "actor",
+        "detail": "The privacy notice says Cal AI does not expressly sell information, but that some cookie uses may constitute sales or sharing.",
+        "cite": [
+          "calai-privacy"
+        ]
+      },
+      {
+        "id": "public",
+        "label": "Public Information",
+        "kind": "actor",
+        "detail": "Data obtained for training and analytics.",
+        "cite": []
+      }
+    ],
+    "edges": [
+      {
+        "from": "users",
+        "to": "review",
+        "label": "Users Look at Estimate"
+      },
+      {
+        "from": "users",
+        "to": "photo",
+        "label": ""
+      },
+      {
+        "from": "users",
+        "to": "profile",
+        "label": "User Creates Required Profile"
+      },
+      {
+        "from": "review",
+        "to": "database",
+        "label": "Record Accuracy for Model Fine Tuning"
+      },
+      {
+        "from": "photo",
+        "to": "database",
+        "label": "Photo Sent to Database"
+      },
+      {
+        "from": "profile",
+        "to": "database",
+        "label": "Data is Stored"
+      },
+      {
+        "from": "database",
+        "to": "model",
+        "label": "Photo Sent to Model for Evaluation"
+      },
+      {
+        "from": "database",
+        "to": "model",
+        "label": "Data Used to Train Model"
+      },
+      {
+        "from": "model",
+        "to": "estimate",
+        "label": "Uses Training to Estimate Calories"
+      },
+      {
+        "from": "estimate",
+        "to": "users",
+        "label": "Estimate Shown to Users"
+      },
+      {
+        "from": "database",
+        "to": "marketing",
+        "label": "Uses Analytics for Marketing Campaigns"
+      },
+      {
+        "from": "marketing",
+        "to": "public",
+        "label": "Pushes Cal AI Ads to Social Media"
+      },
+      {
+        "from": "marketing",
+        "to": "users",
+        "label": "Gets More Users"
+      },
+      {
+        "from": "database",
+        "to": "partners",
+        "label": "User Data Can Be Sold to Partners"
+      },
+      {
+        "from": "partners",
+        "to": "database",
+        "label": "Data is Obtained for Training/Analytics"
+      },
+      {
+        "from": "public",
+        "to": "database",
+        "label": "Data is Obtained for Training/Analytics"
+      }
+    ]
+  },
+  "citationKeys": {
+    "American Society for Nutrition": "asn",
+    "Bort, \"MyFitnessPal\"": "bort-myfitnesspal",
+    "Bort, \"Photo\"": "bort-photo",
+    "Cal AI, \"Frequently\"": "calai-faq",
+    "Cal AI, \"Privacy\"": "calai-privacy",
+    "Cal AI, \"Sorry\"": "calai-sorry",
+    "Cal AI, \"Terms\"": "calai-terms",
+    "\"Calories in Mango Smoothie\"": "mynetdiary",
+    "Chowdhry": "chowdhry",
+    "Ekpotu": "ekpotu",
+    "elliotfoxx": "elliotfoxx",
+    "Federal Trade Commission": "ftc",
+    "It's Boba Time": "bobatime",
+    "itstyleru": "itstyleru",
+    "Li et al.": "li",
+    "Liu et al.": "liu",
+    "Mahn": "mahn",
+    "Rehfeldt": "rehfeldt",
+    "\"Research Help\"": "claude",
+    "Techno3712": "techno3712",
+    "University of Sydney": "sydney",
+    "Vaughn 93": "vaughn",
+    "Vaughn 135": "vaughn"
+  },
+  "sources": [
+    {
+      "id": "asn",
+      "mla": "American Society for Nutrition. \"Your AI Calorie-Tracking App May Be Off by 345 Calories.\" *ScienceDaily*, 26 July 2026, https://www.sciencedaily.com/releases/2026/07/260726015237.htm.",
+      "url": "https://www.sciencedaily.com/releases/2026/07/260726015237.htm"
+    },
+    {
+      "id": "bort-myfitnesspal",
+      "mla": "Bort, Julie. \"MyFitnessPal Has Acquired Cal AI, the Viral Calorie App Built by Teens.\" *TechCrunch*, 2 Mar. 2026, https://techcrunch.com/2026/03/02/myfitnesspal-has-acquired-cal-ai-the-viral-calorie-app-built-by-teens/.",
+      "url": "https://techcrunch.com/2026/03/02/myfitnesspal-has-acquired-cal-ai-the-viral-calorie-app-built-by-teens/"
+    },
+    {
+      "id": "bort-photo",
+      "mla": "---. \"Photo Calorie App Cal AI, Downloaded Over a Million Times, Was Built by Two Teenagers.\" *TechCrunch*, 16 Mar. 2025, https://techcrunch.com/2025/03/16/photo-calorie-app-cal-ai-downloaded-over-a-million-times-was-built-by-two-teenagers/.",
+      "url": "https://techcrunch.com/2025/03/16/photo-calorie-app-cal-ai-downloaded-over-a-million-times-was-built-by-two-teenagers/"
+    },
+    {
+      "id": "calai-faq",
+      "mla": "Cal AI. \"Frequently Asked Questions.\" *Cal AI*, Nov. 2026, https://www.calai.app/faq. Accessed 7 Dec. 2026.",
+      "url": "https://www.calai.app/faq"
+    },
+    {
+      "id": "calai-privacy",
+      "mla": "---. \"Privacy Notice.\" *Cal AI*, 21 May 2026, https://www.calai.app/privacy. Accessed 7 Dec. 2026.",
+      "url": "https://www.calai.app/privacy"
+    },
+    {
+      "id": "calai-sorry",
+      "mla": "---. \"Sorry if I let you down.\" *Instagram*, 12 June 2025, https://www.instagram.com/p/DKz2sCERqci/.",
+      "url": "https://www.instagram.com/p/DKz2sCERqci/"
+    },
+    {
+      "id": "calai-terms",
+      "mla": "---. \"Terms and Conditions.\" *Cal AI*, 28 Nov. 2025, https://www.calai.app/tos. Accessed 7 Dec. 2026.",
+      "url": "https://www.calai.app/tos"
+    },
+    {
+      "id": "mynetdiary",
+      "mla": "\"Calories in Mango Smoothie by Costco Food Court and Nutrition Facts.\" *MyNetDiary*, https://www.mynetdiary.com/food/calories-in-mango-smoothie-by-costco-food-court-serving-36118037-0.html. Accessed 7 Dec. 2026.",
+      "url": "https://www.mynetdiary.com/food/calories-in-mango-smoothie-by-costco-food-court-serving-36118037-0.html"
+    },
+    {
+      "id": "chowdhry",
+      "mla": "Chowdhry, Amit. \"MyFitnessPal Acquires Cal AI to Expand AI-Powered Nutrition Tracking Portfolio.\" *Pulse 2.0*, 4 Mar. 2026, https://pulse2.com/myfitnesspal-acquires-cal-ai-to-expand-ai-powered-nutrition-tracking-portfolio.",
+      "url": "https://pulse2.com/myfitnesspal-acquires-cal-ai-to-expand-ai-powered-nutrition-tracking-portfolio"
+    },
+    {
+      "id": "ekpotu",
+      "mla": "Ekpotu, Wisdom. \"MyFitnessPal Buys Teens' Calorie App After 15M Downloads in 2 Years.\" *eWeek*, 3 Mar. 2026, https://www.eweek.com/news/myfitnesspal-acquires-cal-ai-teen-founders/.",
+      "url": "https://www.eweek.com/news/myfitnesspal-acquires-cal-ai-teen-founders/"
+    },
+    {
+      "id": "elliotfoxx",
+      "mla": "elliotfoxx. \"Last Cal AI vid I promise.\" *Instagram*, 20 May 2025, https://www.instagram.com/p/DJ4fS36oLmM/.",
+      "url": "https://www.instagram.com/p/DJ4fS36oLmM/"
+    },
+    {
+      "id": "ftc",
+      "mla": "Federal Trade Commission. \"FTC Order Requires Workado to Back Up Artificial Intelligence Detection Claims.\" *Federal Trade Commission*, 28 Apr. 2025, https://www.ftc.gov/news-events/news/press-releases/2025/04/ftc-order-requires-workado-back-artificial-intelligence-detection-claims.",
+      "url": "https://www.ftc.gov/news-events/news/press-releases/2025/04/ftc-order-requires-workado-back-artificial-intelligence-detection-claims"
+    },
+    {
+      "id": "bobatime",
+      "mla": "It's Boba Time. \"Nutritional Information.\" *It's Boba Time*, Jan. 2026, https://itsbobatime.com/file/ItsBobaTime-Nutrition_Fact_Sheet_2026.pdf.",
+      "url": "https://itsbobatime.com/file/ItsBobaTime-Nutrition_Fact_Sheet_2026.pdf"
+    },
+    {
+      "id": "itstyleru",
+      "mla": "itstyleru. \"Calories are way too low.\" Review of *Cal AI - Calorie Tracker*. *App Store*, Apple, 27 Aug. 2026, https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616.",
+      "url": "https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616"
+    },
+    {
+      "id": "li",
+      "mla": "Li, Xinyi, et al. \"Evaluating the Quality and Comparative Validity of Manual Food Logging and Artificial Intelligence-Enabled Food Image Recognition in Apps for Nutrition Care.\" *Nutrients*, vol. 16, no. 15, 2024, article 2573, https://doi.org/10.3390/nu16152573.",
+      "url": "https://doi.org/10.3390/nu16152573"
+    },
+    {
+      "id": "liu",
+      "mla": "Liu, Detianjun, et al. \"Deep Learning in Food Image Recognition: A Comprehensive Review.\" *Applied Sciences*, vol. 15, no. 14, 2025, article 7626, https://doi.org/10.3390/app15147626.",
+      "url": "https://doi.org/10.3390/app15147626"
+    },
+    {
+      "id": "mahn",
+      "mla": "Mahn, Robert. \"Undercounting Calories.\" Review of *Cal AI - Calorie Tracker*. *App Store*, Apple, 2 Sept. 2026, https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616.",
+      "url": "https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616"
+    },
+    {
+      "id": "rehfeldt",
+      "mla": "Rehfeldt, Courtney. \"MyFitnessPal Acquires Rival AI Nutrition-Tracking App.\" *Athletech News*, 2 Mar. 2026, https://athletechnews.com/myfitnesspal-cal-ai-acquisition.",
+      "url": "https://athletechnews.com/myfitnesspal-cal-ai-acquisition"
+    },
+    {
+      "id": "claude",
+      "mla": "\"Research Help, Source Gathering, Structuring\" prompts. *Claude*, Anthropic, Sept.-Dec. 2026, https://claude.ai.",
+      "url": "https://claude.ai"
+    },
+    {
+      "id": "techno3712",
+      "mla": "Techno3712. \"Inaccurate Scanning.\" Review of *Cal AI - Calorie Tracker*. *App Store*, Apple, 4 Sept. 2026, https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616.",
+      "url": "https://apps.apple.com/us/app/cal-ai-calorie-tracker/id6480417616"
+    },
+    {
+      "id": "sydney",
+      "mla": "University of Sydney. \"AI Food Tracking Apps Need Improvement to Address Accuracy, Cultural Diversity.\" *University of Sydney*, 29 Aug. 2024, https://sydney.edu.au/news-opinion/news/2024/08/29/ai-food-tracking-apps-need-improvement-to-address-cultural-diversity.html.",
+      "url": "https://sydney.edu.au/news-opinion/news/2024/08/29/ai-food-tracking-apps-need-improvement-to-address-cultural-diversity.html"
+    },
+    {
+      "id": "vaughn",
+      "mla": "Vaughn, Lewis. *Doing Ethics: Moral Reasoning, Theory, and Contemporary Issues*. W. W. Norton.",
+      "url": null
+    }
+  ]
+}
