@@ -1,7 +1,7 @@
 # Cal AI Food Calorie Recognition Software Inaccuracies Investigation
 
 Final portfolio for PHIL337-01 (Ethics and Artificial Intelligence, Professor Whaley, SDSU) by Jake Recharte.
-Plain HTML, CSS and JavaScript: no framework, no build step, no tracking.
+Plain HTML, CSS and JavaScript: no framework, no build step, no tracking. Insanely Vibe coded.
 
 ## Preview
 
