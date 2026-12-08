@@ -242,9 +242,10 @@ a.cite:hover{color:var(--amber)}
 .redact{background:#000;color:#000;padding:0 .3rem;user-select:none}
 .memo-paper a.cite{color:var(--paper-ink);text-decoration-color:#8a3f00}
 .memo-paper a{color:#8a3f00}
-.anno{font:inherit;color:inherit;background:linear-gradient(transparent 55%,rgba(255,169,77,.75) 55%);border:0;border-bottom:2px dashed #8a3f00;padding:0 .1rem;cursor:pointer;text-align:left}
-.anno.invented{background:linear-gradient(transparent 55%,rgba(255,101,104,.45) 55%);border-bottom-color:var(--red-deep)}
-.anno[aria-expanded=true]{outline:2px solid #000;outline-offset:1px}
+.anno{color:inherit;background:linear-gradient(transparent 52%,rgba(255,169,77,.75) 52%, rgba(255,169,77,.75) 92%,transparent 92%);border:0;border-bottom:2px dashed #8a3f00;padding:0 .1rem;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.anno.invented{background:linear-gradient(transparent 52%,rgba(255,101,104,.45) 52%,rgba(255,101,104,.45) 92%,transparent 92%);border-bottom-color:var(--red-deep)}
+.anno[aria-expanded=true]{border-bottom-style:solid}
+.anno:hover{filter:brightness(.95)}
 .anno-note{margin:-.3rem 0 1.1rem;padding:.7rem .9rem;border-left:5px solid #8a3f00;background:rgba(0,0,0,.05);font-family:var(--sans);font-size:.98rem;line-height:1.5}
 .anno-note.invented{border-left-color:var(--red-deep);background:rgba(163,18,31,.08)}
 .anno-note p{margin:0 0 .3rem}
