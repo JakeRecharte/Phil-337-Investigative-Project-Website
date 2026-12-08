@@ -17,14 +17,13 @@
   <a class="brand" href="#top">Jake Recharte</a>
   <nav aria-label="Sections">
     <ol>
-      <li><a href="#evidence">The evidence</a></li>
-      <li><a href="#fine-print">Fine print</a></li>
-      <li><a href="#responsibility">The memo</a></li>
+      <li><a href="#evidence">Exposé</a></li>
+      <li><a href="#fine-print">Pipeline</a></li>
+      <li><a href="#responsibility">Memo</a></li>
       <li><a href="#verdict">Verdict</a></li>
-      <li><a href="#audit">Audit</a></li>
+      <li><a href="#sources">Sources</a></li>
     </ol>
   </nav>
-  <a class="pill" href="#sources">Sources</a>
 </header>
 
 <main id="top">
@@ -237,6 +236,7 @@
     <p class="part-num mono">Where your photo goes</p>
     <h2 id="fine-print-title">Fine print breakdown</h2>
   </header>
+  <div class="fp-cols">
   <aside class="fact-label" aria-label="Fine Print Facts">
     <p class="fl-title">Fine Print Facts</p>
     <div class="fl-rule-thick"></div>
@@ -252,6 +252,7 @@
   <p class="callback"><a href="#guess">Back to the boba test</a> <span>The app said 300. The shop lists 410.</span></p>
   <blockquote class="pull" aria-hidden="true">In the same fine print they mark their app as only 80% accurate, a far cry from how accurate it is depicted by their ads on social media platforms.</blockquote>
   <p>Additionally user information, everything from photos sent to Cal AI for estimates, posts, clicks, everything, under their user license they have the irrevocable ability to use your data without compensation (<a class="cite" id="cite-calai-terms-2" href="#src-calai-terms">Cal AI, "Terms"</a>). This data can under their terms be sold to other companies, processed into their marketing strategy and visual model, or even published without transparency. They do not need to notify users of these actions either, as by their terms use of the app is consent to do so.</p>
+  </div>
 
   <h3>Flow Chart Visualization</h3>
   <!-- Interaction C: follow your photo. app.js draws the chart from data/site-data.json. -->
@@ -349,6 +350,7 @@
 
       <h4 class="memo-h">Our Protections:</h4>
       <p>Our terms state that estimates are approximations and that we are not liable for errors. <button type="button" class="anno" aria-expanded="false" aria-controls="note-cap">Liability is capped at $100</button> or what the user paid in the last year. Disputes go to individual arbitration and <button type="button" class="anno" aria-expanded="false" aria-controls="note-class">class actions are waived</button>, so users affected by the same bias cannot sue together (<a class="cite" id="cite-calai-terms-3" href="#src-calai-terms">Cal AI, "Terms"</a>). Support responses point users to lighting and app updates (<a class="cite" id="cite-calai-faq-4" href="#src-calai-faq">Cal AI, "Frequently"</a>). The main outside risk is the FTC, which has acted against companies that overstated the accuracy of their AI (<a class="cite" id="cite-ftc-1" href="#src-ftc">Federal Trade Commission</a>).</p>
+      <div class="anno-stack">
       <aside class="anno-note public" id="note-cap">
         <p class="anno-kind mono">Public record</p>
         <p>Cal AI's terms cap what it owes at $100 (<a class="cite" id="cite-calai-terms-4" href="#src-calai-terms">Cal AI, "Terms"</a>).</p>
@@ -357,6 +359,7 @@
         <p class="anno-kind mono">Public record</p>
         <p>The terms' arbitration clause blocks a group claim (<a class="cite" id="cite-calai-terms-5" href="#src-calai-terms">Cal AI, "Terms"</a>).</p>
       </aside>
+      </div>
 
       <h4 class="memo-h">Recommendation:</h4>
       <p>Keep the 80% figure in the FAQ and out of ads. <button type="button" class="anno invented" aria-expanded="false" aria-controls="note-audit">Do not run a per-cuisine accuracy audit</button>, since the results could be used against us later, and most importantly do not publicly list this as something we currently know.</p>
@@ -443,6 +446,7 @@
     <p class="form-msg wide" id="audit-msg" aria-live="polite"></p>
   </form>
 
+  <div class="audit-results">
   <div class="table-scroll">
     <table class="label-table" id="audit-table">
       <caption>Logged dishes. Error = (app − reference) ÷ reference × 100.</caption>
@@ -462,6 +466,7 @@
         <tr><td>American</td><td>1</td><td>4.2%</td></tr>
       </tbody>
     </table>
+  </div>
   </div>
   <noscript><p class="note">The audit form needs JavaScript. The tables above show Jake's two tests.</p></noscript>
 </div>
