@@ -426,16 +426,69 @@
 
   /* ---------------- Interaction D: memo annotations ---------------- */
   function initAnnotations() {
+    // Phones: notes open on tap. Wide screens: notes start open in the right margin,
+    // beside the line they explain, and the same buttons hide or show them.
+    var wide = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+    var pairs = [];
     $$('.anno').forEach(function (btn) {
       var note = document.getElementById(btn.getAttribute('aria-controls'));
       if (!note) return;
-      note.hidden = true;
+      pairs.push([btn, note]);
       btn.addEventListener('click', function () {
         var open = btn.getAttribute('aria-expanded') === 'true';
         btn.setAttribute('aria-expanded', String(!open));
         note.hidden = open;
+        align();
       });
     });
+    function align() {
+      pairs.forEach(function (pr) {
+        var btn = pr[0], note = pr[1];
+        var box = note.parentNode.classList.contains('anno-stack') ? note.parentNode : note;
+        if (box !== note && box.firstElementChild !== note) return;
+        var para = btn.closest('p');
+        var y = (wide && wide.matches && para) ? Math.max(0, btn.offsetTop - para.offsetTop) : 0;
+        box.style.setProperty('--anno-y', y + 'px');
+      });
+    }
+    function reset() {
+      var open = !!(wide && wide.matches);
+      pairs.forEach(function (pr) {
+        pr[0].setAttribute('aria-expanded', String(open));
+        pr[1].hidden = !open;
+      });
+      align();
+    }
+    reset();
+    if (wide) {
+      if (wide.addEventListener) wide.addEventListener('change', reset);
+      else if (wide.addListener) wide.addListener(reset);
+    }
+    window.addEventListener('resize', align);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
+  }
+
+  /* ---------------- Top bar: mark the section being read ---------------- */
+  function initNavCurrent() {
+    var links = $$('.site-nav nav a');
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var sections = Object.keys(byId).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    var visible = {};
+    function mark() {
+      var current = null;
+      sections.forEach(function (sec) { if (!current && visible[sec.id]) current = sec.id; });
+      links.forEach(function (a) {
+        if (current && a === byId[current]) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+      mark();
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    sections.forEach(function (sec) { io.observe(sec); });
   }
 
   /* ---------------- Interaction E: the audit ---------------- */
@@ -607,6 +660,7 @@
   initLightbox();
   initAnnotations();
   initTimeline();
+  initNavCurrent();
   initPrint();
 
   fetch('data/site-data.json', { cache: 'no-cache' })
