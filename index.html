@@ -375,7 +375,7 @@
   <p>One correction to the fine print section: I wrote that Cal AI can sell user data. Its privacy policy says it does not directly sell data, but its ad tracking may count as a sale under state law, and the policy allows user data to transfer in an acquisition (<a class="cite" id="cite-calai-privacy-2" href="#src-calai-privacy">Cal AI, "Privacy"</a>), which is what happened here.</p>
 </section>
 
-<!-- ============ VERDICT (Jake writes this; see content/part-four.md) ============ -->
+<!-- ============ VERDICT (Jake's text; source: content/part-four.md) ============ -->
 <section class="part" id="verdict" aria-labelledby="verdict-title">
   <header class="part-head">
     <div class="rule-thick" aria-hidden="true"></div>
@@ -384,21 +384,49 @@
   </header>
 
   <h3>Verdict</h3>
-  <div class="not-written" role="note"><strong>Not written yet.</strong> This section is Jake's to write. Do not submit the site while this box is showing.</div>
+  <p class="lede">Cal AI should be held responsible for its inaccurate readings across different cuisines. Its FAQ admits the app is only about 80% accurate (<a class="cite" id="cite-calai-faq-v1" href="#src-calai-faq">Cal AI, "Frequently"</a>), but it doesn't tell users that some cuisines may be read worse than others, and I found no public sign that it tests for this. The people most responsible are the ones who maintain the app and the leaders behind its acquisition by MyFitnessPal, because they have the power to fix it.</p>
 
-  <h3>10-year projection</h3>
-  <div class="not-written" role="note"><strong>Not written yet.</strong> This section is Jake's to write. Do not submit the site while this box is showing.</div>
+  <h3 id="timeline-title">If nothing changes</h3>
+  <!-- Timeline: three snap stops. Without JavaScript, and in print, all three show stacked. -->
+  <div class="timeline" id="timeline" aria-labelledby="timeline-title">
+    <div class="tl-control" hidden>
+      <label class="tl-label mono" for="tl-range">Drag through the years</label>
+      <input type="range" id="tl-range" min="0" max="2" step="1" value="0" aria-valuetext="2026: Wrong numbers">
+      <div class="tl-years" aria-hidden="true">
+        <button type="button" tabindex="-1" data-stop="0">2026</button>
+        <button type="button" tabindex="-1" data-stop="1">2029</button>
+        <button type="button" tabindex="-1" data-stop="2">2036</button>
+      </div>
+    </div>
+    <div class="tl-panels">
+      <section class="tl-panel" data-year="2026" data-title="Wrong numbers" aria-labelledby="tl-h-2026">
+        <p class="tl-year" aria-hidden="true">2026</p>
+        <h4 id="tl-h-2026"><span class="sr-only">2026: </span>Wrong numbers</h4>
+        <p>If the app undercounts a meal, people believe they are eating less than they really are, and they can easily gain weight without knowing why. My boba was logged 110 calories too low (Recharte; <a class="cite" id="cite-bobatime-v1" href="#src-bobatime">It's Boba Time</a>). For people who eat a lot of Asian food, that mistake could repeat every day.</p>
+      </section>
+      <section class="tl-panel" data-year="2029" data-title="Changed habits" aria-labelledby="tl-h-2029">
+        <p class="tl-year" aria-hidden="true">2029</p>
+        <h4 id="tl-h-2029"><span class="sr-only">2029: </span>Changed habits</h4>
+        <p>People could stop trusting Asian foods because they are harder to track. They may pick a meal the app reads easily over one it gets wrong. Businesses like local Asian takeout spots could suffer for it.</p>
+      </section>
+      <section class="tl-panel" data-year="2036" data-title="Wrong numbers spread" aria-labelledby="tl-h-2036">
+        <p class="tl-year" aria-hidden="true">2036</p>
+        <h4 id="tl-h-2036"><span class="sr-only">2036: </span>Wrong numbers spread</h4>
+        <p>By now the bad numbers could leave the app. Cal AI's terms give it an irrevocable, transferable license to what users upload (<a class="cite" id="cite-calai-terms-v1" href="#src-calai-terms">Cal AI, "Terms"</a>), and its privacy notice allows personal information to transfer in an acquisition (<a class="cite" id="cite-calai-privacy-v1" href="#src-calai-privacy">Cal AI, "Privacy"</a>). If insurers or wellness programs ever relied on food logs like these, people could be judged on meals the app never read correctly.</p>
+      </section>
+    </div>
+    <p class="tl-caption">A projection based on this investigation, not a prediction of fact.</p>
+    <p class="sr-only" aria-live="polite" id="tl-live"></p>
+  </div>
 
-  <h3>Creative resistance</h3>
-  <div class="not-written" role="note"><strong>Not written yet.</strong> This section is Jake's to write. Do not submit the site while this box is showing.</div>
+  <h3 id="peoples-audit">The People's Audit</h3>
+  <p>First, the public needs proof. Anyone can scan a dish with known calories, log the app's number next to the real one, and share the error by cuisine. Then we use those results to push camera calorie counters to acknowledge the problem and add disclaimers for the foods they read poorly. They should also show a range of calories, because a range is more honest than one misleading number.</p>
 
-  <!-- Interaction E: the audit -->
+  <!-- Interaction E: the audit tool, directly under The People's Audit -->
   <div class="audit" id="audit" role="region" aria-labelledby="audit-title">
-  <div class="rule-amber" aria-hidden="true"></div>
-  <p class="part-num mono">Try it yourself</p>
-  <h3 id="audit-title">The per-cuisine audit</h3>
-  <p>The fictional memo above says not to run a per-cuisine accuracy audit. You can run one here. Scan a dish, find its listed calories from a label, menu or nutrition sheet, and log both. It starts with Jake's <a href="#guess">two tests</a>.</p>
-  <p class="audit-privacy"><strong>Your entries stay in this browser.</strong> They are saved on your device only and are never sent or shared. Use “Export CSV” to keep a copy.</p>
+  <p class="part-num mono" id="audit-title">Run the audit</p>
+  <p>Scan a dish, find its listed calories from a label, menu or nutrition sheet, and log both. It starts with Jake's <a href="#guess">two tests</a>.</p>
+  <p class="audit-privacy"><strong>Your entries stay in this browser.</strong> Nothing is sent or shared from this page. To share your results, use “Export CSV” and send the file.</p>
 
   <form class="audit-form" id="audit-form" novalidate hidden>
     <div class="field"><label for="a-dish">Dish</label><input id="a-dish" name="dish" required maxlength="80" autocomplete="off"></div>
@@ -437,6 +465,8 @@
   </div>
   <noscript><p class="note">The audit form needs JavaScript. The tables above show Jake's two tests.</p></noscript>
 </div>
+
+  <p class="closing">In the grand scheme, the 110 calories I found aren't massive or world changing. But they line up with a problem already documented in research (<a class="cite" id="cite-li-v1" href="#src-li">Li et al.</a>; <a class="cite" id="cite-liu-v1" href="#src-liu">Liu et al.</a>), and it falls hardest on people who eat Asian food.</p>
 </section>
 
 <!-- ============ SOURCES ============ -->
@@ -470,6 +500,8 @@
     <li id="src-sydney">University of Sydney. "AI Food Tracking Apps Need Improvement to Address Accuracy, Cultural Diversity." <em>University of Sydney</em>, 29 Aug. 2024, <a href="https://sydney.edu.au/news-opinion/news/2024/08/29/ai-food-tracking-apps-need-improvement-to-address-cultural-diversity.html">https://sydney.edu.au/news-opinion/news/2024/08/29/ai-food-tracking-apps-need-improvement-to-address-cultural-diversity.html</a>. <a class="back" href="#cite-sydney-1">Back to text</a></li>
     <li id="src-vaughn">Vaughn, Lewis. <em>Doing Ethics: Moral Reasoning, Theory, and Contemporary Issues</em>. W. W. Norton. <a class="back" href="#cite-vaughn-1">Back to text</a></li>
   </ol>
+
+  <p class="ai-use"><strong>AI use:</strong> I used Claude to find sources, structure and edit this project, draft the Part Three memo, which I revised, and draft the 2036 timeline entry. Claude Code built this website. The tests, argument and verdict are mine.</p>
 
   <h3 id="disclaimer">Disclaimer</h3>
   <p>Many of my sources, while gathered by artificial intelligence, are reviewed personally and the information is compiled and put into my own words (<a class="cite" id="cite-claude-1" href="#src-claude">"Research Help"</a>).</p>

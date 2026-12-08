@@ -555,6 +555,38 @@
     if (!storageOk) say('This browser is not letting the page save, so entries will be lost when you leave. Use Export CSV to keep them.', true);
   }
 
+  /* ---------------- Timeline: If nothing changes ---------------- */
+  function initTimeline() {
+    var root = $('#timeline');
+    if (!root) return;
+    var range = $('#tl-range', root), control = $('.tl-control', root), live = $('#tl-live', root);
+    var panels = $$('.tl-panel', root), years = $$('.tl-years button', root);
+    if (!range || panels.length !== 3) return;
+    function text(i) { return panels[i].getAttribute('data-year') + ': ' + panels[i].getAttribute('data-title'); }
+    function show(i, announce) {
+      i = Math.max(0, Math.min(panels.length - 1, i));
+      range.value = String(i);
+      range.setAttribute('aria-valuetext', text(i));
+      panels.forEach(function (pn, k) {
+        var on = k === i;
+        pn.classList.toggle('active', on);
+        pn.setAttribute('aria-hidden', on ? 'false' : 'true');
+      });
+      years.forEach(function (y, k) { y.classList.toggle('on', k === i); y.setAttribute('aria-pressed', String(k === i)); });
+      if (announce) {
+        var body = panels[i].querySelector('h4 + p');
+        live.textContent = text(i) + '. ' + (body ? body.textContent : '');
+      }
+    }
+    range.addEventListener('input', function () { show(parseInt(range.value, 10), true); });
+    years.forEach(function (y) {
+      y.addEventListener('click', function () { show(parseInt(y.getAttribute('data-stop'), 10), true); range.focus(); });
+    });
+    root.classList.add('tl-live');
+    control.hidden = false;
+    show(0, false);
+  }
+
   /* ---------------- Print: open everything ---------------- */
   function initPrint() {
     var opened = [];
@@ -574,6 +606,7 @@
 
   initLightbox();
   initAnnotations();
+  initTimeline();
   initPrint();
 
   fetch('data/site-data.json', { cache: 'no-cache' })

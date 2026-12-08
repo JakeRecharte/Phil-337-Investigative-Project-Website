@@ -20,7 +20,7 @@ interactive parts need a server because they load `data/site-data.json`.
 | `styles.css`, `app.js` | Design and the five interactions |
 | `data/site-data.json` | Test results, pipeline chart, sources |
 | `images/`, `fonts/` | Screenshots and self-hosted fonts (SIL Open Font License) |
-| `content/` | Jake's source text. `part-four.md` is Jake's to write |
+| `content/` | Jake's source text, including `part-four.md` |
 | `drafts/` | The three front-page mockups. Draft 3 was chosen |
 
 ## Putting it on jakerecharte.com later
